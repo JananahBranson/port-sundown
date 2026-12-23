@@ -1,0 +1,17 @@
+export const TAU=Math.PI*2;
+export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+export const lerp=(a,b,t)=>a+(b-a)*t;
+export const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
+export const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+export const wrap=a=>{a=(a+Math.PI)%TAU;return a<0?a+Math.PI:a-Math.PI;};
+export const turn=(a,b,m)=>a+clamp(wrap(b-a),-m,m);
+export const hyp=(x,z)=>Math.sqrt(x*x+z*z);
+export const dist=(a,b)=>hyp(a.x-b.x,a.z-b.z);
+export const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+export const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+export const rand=(a,b,r=Math.random)=>a+(b-a)*r();
+export const money=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
+export const shuffle=(a,r=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const h2=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;};
+export const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g);return lerp(lerp(h2(i,j),h2(i+1,j),u),lerp(h2(i,j+1),h2(i+1,j+1),u),v);};
+export const fbm=(x,y,o=4)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*noise(x,y);x=x*2.03+17;y=y*2.03+31;a*=.5;}return s;};
