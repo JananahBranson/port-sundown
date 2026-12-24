@@ -11,8 +11,11 @@ require('./harness.cjs')(async(p,snap)=>{for(const id of ids){const r=await p.ev
    if(/Lose|Shake|Get away clean/.test(ob)){G.police.clear();continue;}if(/Get out/.test(ob)){if(G.inside)G.interiors.leave();continue;}
    if(/Smash/.test(ob)&&k){P.x=k.x;P.z=k.z+1.2;G.I.rel('use');G.I.press('use');continue;}
    if(c.targets){for(const t of c.targets){if(t.dead)continue;if(t.s){if(id=='saints2'){t.hitBy=P;t.damage(400);}}else t.hit(60,P);}if(i%60==0&&k)G.tp(k.x+8,k.z+8);continue;}
-   if(k?.ent){const e=k.ent;if(e.s){if(/Steal|Take the|Get back/.test(ob)){if(e.driver!=='player'){if(v)P.exit(true);G.tp(e.x+2,e.z);P.enter(e);}}else{G.tp(e.x+9,e.z+9);e.hitBy=P;e.damage(150);}}else{if(v)P.exit(true);G.tp(e.x+4,e.z);e.hit&&e.hit(80,P);}continue;}
-   if(k){if(/race|Position|start line/.test(ob)||id.startsWith('race')){if(!P.veh){const V=(await import('/js/vehicles.js')).Vehicle;const q=new V('super',P.x,P.z,0);P.enter(q);}const q=P.veh;q.x=k.x;q.z=k.z;q.y=G.C.ground(k.x,k.z,50);q.vx=q.vz=0;continue;}
-    if(v){if(/Copy|Drill|fountain|Grab|Pick up/.test(ob)&&!/van|truck/.test(c.o)||/Go to|Drill|Bag|Empty|Hack|Copy|Grab|Pick up|Take the money/.test(ob)){P.exit(true);G.tp(k.x,k.z);}else{v.x=k.x;v.z=k.z;v.vx=v.vz=0;v.y=G.C.ground(k.x,k.z,50);}}else G.tp(k.x,k.z,P.camY);}}
+   if(id=='club1'&&/vehicle/.test(ob)){if(!P.veh){const V=(await import('/js/vehicles.js')).Vehicle;const e=k.ent;const q=new V('sedan',e.x+3,e.z+4,1.5);q.keep=true;G.tp(e.x+3,e.z+6);P.enter(q);}continue;}
+   if(/car or bike/.test(ob)){if(!P.veh){const V=(await import('/js/vehicles.js')).Vehicle;const q=new V('super',P.x+1,P.z,0);q.keep=true;P.enter(q);}continue;}
+   if(k?.ring){if(v){v.x=k.x;v.z=k.z;v.y=k.y;v.sp=50;}continue;}
+   if(k?.ent){const e=k.ent;if(e.s){if(/Steal|ake the|Get back/.test(ob)){if(e.driver!=='player'){if(v)P.exit(true);G.tp(e.x+2,e.z);P.enter(e);}}else{G.tp(e.x+9,e.z+9);e.hitBy=P;e.damage(150);}}else{if(v)P.exit(true);G.tp(e.x+4,e.z);e.hit&&e.hit(80,P);}continue;}
+   if(k){if(/race|Position|start line/.test(ob)||id.startsWith('race')){if(!P.veh){const V=(await import('/js/vehicles.js')).Vehicle;const q=new V('super',P.x,P.z,0);q.keep=true;P.enter(q);}const q=P.veh;q.x=k.x;q.z=k.z;q.y=G.C.ground(k.x,k.z,50);q.vx=q.vz=0;continue;}
+    if(id=='club1'&&!v&&/Drive/.test(ob)){}if(v){if(/Copy|Drill|fountain|Grab|Pick up/.test(ob)&&!/van|truck/.test(c.o)||/Go to|Drill|Bag|Empty|Hack|Copy|Grab|Pick up|Take the money/.test(ob)){P.exit(true);G.tp(k.x,k.z);}else{v.x=k.x;v.z=k.z;v.vx=v.vz=0;v.y=G.C.ground(k.x,k.z,50);}}else G.tp(k.x,k.z,P.camY);}}
   M.finish=fin;if(!res){res={ok:false,why:'STUCK at '+last+' mark '+JSON.stringify(c.mark&&{x:c.mark.x,z:c.mark.z,e:!!c.mark.ent})};M.abort('x');}return{id,...res,pay:P.cash-cash,t:(G.t-t0)|0,log};}
  },id);console.log((r.ok?'PASS ':'**FAIL ')+id,r.why||'','pay',r.pay,'game-s',r.t,r.ok?'':JSON.stringify(r.log));}});

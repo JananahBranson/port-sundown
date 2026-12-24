@@ -1,0 +1,6 @@
+// node desktop/build.mjs [outdir] : makes "Port Sundown-win32-x64" from the repo. Needs: npm i --no-save @electron/packager electron
+import {packager} from '@electron/packager';import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),out=path.resolve(process.argv[2]||path.join(root,'dist')),st=path.join(out,'stage');fs.rmSync(st,{recursive:true,force:true});fs.mkdirSync(path.join(st,'game'),{recursive:true});
+for(const f of ['main.cjs','package.json','icon.png'])fs.copyFileSync(path.join(root,'desktop',f),path.join(st,f));for(const f of ['index.html','js','css','assets','vendor','CREDITS.md'])fs.cpSync(path.join(root,f),path.join(st,'game',f),{recursive:true});
+const ver=JSON.parse(fs.readFileSync(path.join(root,'desktop/electron-version.json'))).version;
+const r=await packager({dir:st,out,platform:process.env.PLATFORM||'win32',arch:'x64',electronVersion:ver,overwrite:true,asar:false,...(process.env.ELECTRON_ZIPS?{electronZipDir:process.env.ELECTRON_ZIPS}:{}),prune:false,icon:path.join(root,'desktop/icon'),executableName:'Port Sundown',appCopyright:'See game/CREDITS.md',win32metadata:{ProductName:'Port Sundown',FileDescription:'Port Sundown',CompanyName:'Port Sundown'}});fs.rmSync(st,{recursive:true,force:true});console.log(r);

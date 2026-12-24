@@ -1,3 +1,5 @@
 node_modules
 *.log
 tools/e2e/*.jpg
+dist
+package-lock.json

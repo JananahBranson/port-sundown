@@ -1,0 +1,28 @@
+# Builds the Windows download and attaches it to a GitHub Release. Run it from the Actions tab, or push a tag like v2.0.0.
+name: Windows build
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Release tag, for example v2.0.0", required: true, default: "v2.0.0" }
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save @electron/packager@20.3.1
+      - run: node desktop/build.mjs dist
+      - shell: pwsh
+        run: |
+          Rename-Item "dist/Port Sundown-win32-x64" "Port Sundown"
+          Compress-Archive -Path "dist/Port Sundown" -DestinationPath PortSundown-Windows.zip -CompressionLevel Fastest
+      - shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Port Sundown $TAG" --notes "Unzip, open the Port Sundown folder and run Port Sundown.exe."; gh release upload "$TAG" PortSundown-Windows.zip --clobber
